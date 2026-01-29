@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPrep – Full App</title>
+<style>
+:root{
+ --bg:#eef3ff;
+ --card:#fff;
+ --main:#6366f1;
+ --text:#000;
+}
+
+body{
+ margin:0;
+ font-family:Segoe UI;
+ background:var(--bg);
+ color:var(--text);
+}
+
+/* LOGIN */
+#login{
+ height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
+.login-box{
+ background:var(--card);
+ padding:30px;
+ border-radius:20px;
+ box-shadow:0 0 15px #aaa;
+ width:300px;
+ text-align:center;
+}
+input{
+ width:90%;
+ padding:8px;
+ margin:5px;
+ border-radius:8px;
+ border:1px solid #aaa;
+}
+button{
+ background:var(--main);
+ color:white;
+ border:none;
+ padding:8px 15px;
+ border-radius:10px;
+ cursor:pointer;
+}
+
+/* HEADER */
+header{
+ background:linear-gradient(to right,#6366f1,#22d3ee);
+ color:white;
+ padding:15px;
+ text-align:center;
+ font-size:22px;
+ display:none;
+}
+
+/* PAGES */
+.page{display:none;padding:20px;}
+.active{display:block}
+
+/* CARDS */
+.card{
+ background:var(--card);
+ padding:15px;
+ margin:15px 0;
+ border-radius:15px;
+ box-shadow:0 0 10px #aaa;
+}
+
+/* SUBJECTS */
+.subject{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ cursor:pointer;
+ margin-bottom:10px;
+}
+.progress{
+ background:#ddd;
+ height:10px;
+ border-radius:10px;
+ width:40%;
+}
+.bar{
+ background:#22c55e;
+ height:100%;
+ border-radius:10px;
+}
+
+/* FLASHCARDS */
+.flashcard{
+ width:100%;
+ height:120px;
+ background:#fde68a;
+ border-radius:15px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-weight:bold;
+ margin:15px 0;
+ cursor:pointer;
+ perspective:1000px;
+}
+.flash-inner{
+ width:100%;
+ height:100%;
+ text-align:center;
+ transition:0.6s;
+ transform-style:preserve-3d;
+}
+.flashcard.flip .flash-inner{
+ transform:rotateY(180deg);
+}
+.flash-front,.flash-back{
+ position:absolute;
+ width:100%;
+ height:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ backface-visibility:hidden;
+}
+.flash-back{
+ transform:rotateY(180deg);
+}
+
+/* NAV */
+nav{
+ position:fixed;
+ bottom:0;
+ width:100%;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:10px;
+ box-shadow:0 -2px 5px #aaa;
+ display:none;
+}
+nav button{
+ background:none;
+ border:none;
+ font-size:22px;
+}
+
+/* CERTIFICATE */
+#certificate{
+ background:white;
+ padding:30px;
+ border:5px solid gold;
+ text-align:center;
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+<div class="login-box">
+<h2>🎓 Student Login</h2>
+<input id="uid" placeholder="Student ID"><br>
+<input id="pass" type="password" placeholder="Password"><br><br>
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<header id="head">📘 SmartPrep</header>
+
+<!-- HOME -->
+<div id="home" class="page">
+<div class="card">
+<h3>📊 Dashboard</h3>
+<p>Java: <span id="jper">40%</span> | C: <span id="cper">30%</span> | Python: <span id="pper">50%</span> | DSA: <span id="dper">20%</span> | DBMS: <span id="dbper">35%</span></p>
+<p>⭐ Stars: <span id="stars">0</span></p>
+</div>
+<div class="card">
+<h3>🌟 Motivation</h3>
+<p id="quote">Keep learning daily 💙</p>
+</div>
+</div>
+
+<!-- SUBJECTS -->
+<div id="subjects" class="page">
+<div class="card subject" onclick="openTopic('java')">
+<div>
+<h3>☕ Java</h3>
+<p>OOP, Classes</p>
+</div>
+<div class="progress"><div class="bar" style="width:40%"></div></div>
+</div>
+
+<div class="card subject" onclick="openTopic('c')">
+<div>
+<h3>💻 C</h3>
+<p>Loops, Functions</p>
+</div>
+<div class="progress"><div class="bar" style="width:30%"></div></div>
+</div>
+
+<div class="card subject" onclick="openTopic('python')">
+<div>
+<h3>🐍 Python</h3>
+<p>Lists, Functions</p>
+</div>
+<div class="progress"><div class="bar" style="width:50%"></div></div>
+</div>
+
+<div class="card subject" onclick="openTopic('dsa')">
+<div>
+<h3>📊 DSA</h3>
+<p>Stack, Queue</p>
+</div>
+<div class="progress"><div class="bar" style="width:20%"></div></div>
+</div>
+
+<div class="card subject" onclick="openTopic('dbms')">
+<div>
+<h3>🗄 DBMS</h3>
+<p>SQL, ER</p>
+</div>
+<div class="progress"><div class="bar" style="width:35%"></div></div>
+</div>
+</div>
+
+<!-- TOPIC -->
+<div id="topic" class="page">
+<div class="card">
+<h3 id="topicTitle"></h3>
+<p id="summary"></p>
+<button class="main" onclick="openPage('flashcards')">Open Flashcards</button>
+</div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flashcards" class="page">
+<h3>🧠 Flashcards</h3>
+<div class="flashcard" onclick="flip(this)">
+<div class="flash-inner">
+<div class="flash-front">What is OOP?</div>
+<div class="flash-back">Object Oriented Programming</div>
+</div>
+</div>
+
+<div class="flashcard" onclick="flip(this)">
+<div class="flash-inner">
+<div class="flash-front">What is Stack?</div>
+<div class="flash-back">LIFO Data Structure</div>
+</div>
+</div>
+<div class="flashcard" onclick="flip(this)">
+<div class="flash-inner">
+<div class="flash-front">What is SQL?</div>
+<div class="flash-back">Database Query Language</div>
+</div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+<div class="card">
+<h3>👤 Profile Settings</h3>
+<input id="newpass" type="password" placeholder="New Password"><br><br>
+<button onclick="changePass()">Change Password</button><br><br>
+<button onclick="deactivate()" style="background:red">Deactivate Account</button>
+</div>
+</div>
+
+<!-- CERTIFICATE -->
+<div id="certificate" class="page">
+<div id="certBox" class="card">
+<h2>🎉 Certificate of Completion</h2>
+<p>This certifies that</p>
+<h3 id="cname"></h3>
+<p>has successfully completed SmartPrep Course</p>
+<p>⭐⭐⭐⭐⭐</p>
+</div>
+<br>
+<button onclick="printCert()">Download</button>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+<button onclick="openPage('home')">🏠</button>
+<button onclick="openPage('subjects')">📚</button>
+<button onclick="openPage('flashcards')">🧠</button>
+<button onclick="openPage('profile')">👤</button>
+<button onclick="openPage('certificate')">🏆</button>
+<button onclick="logout()">🚪</button>
+</nav>
+
+<script>
+// Hardcoded student
+let student = {id:"sahithi", pass:"12345678", name:"Sahithi", stars:0};
+
+// Login
+function login(){
+ let u=document.getElementById("uid").value;
+ let p=document.getElementById("pass").value;
+ if(u===student.id && p===student.pass){
+  document.getElementById("login").style.display="none";
+  document.getElementById("head").style.display="block";
+  document.getElementById("nav").style.display="flex";
+  openPage("home");
+  updateDashboard();
+ }else{
+  document.getElementById("msg").innerText="❌ Invalid Login";
+ }
+}
+
+// Page Navigation
+function openPage(p){
+ let pages=document.getElementsByClassName("page");
+ for(let i=0;i<pages.length;i++){
+  pages[i].classList.remove("active");
+ }
+ document.getElementById(p).classList.add("active");
+ if(p==="certificate") document.getElementById("cname").innerText=student.name;
+}
+
+// Topic click
+function openTopic(sub){
+ let title=document.getElementById("topicTitle");
+ let sum=document.getElementById("summary");
+ if(sub==="java"){ title.innerText="☕ Java Basics"; sum.innerText="Java is an object oriented language for applications.";}
+ if(sub==="c"){ title.innerText="💻 C Programming"; sum.innerText="C is procedural language for system programming.";}
+ if(sub==="python"){ title.innerText="🐍 Python Basics"; sum.innerText="Python is easy and powerful language.";}
+ if(sub==="dsa"){ title.innerText="📊 DSA"; sum.innerText="Data structures and algorithms for efficiency.";}
+ if(sub==="dbms"){ title.innerText="🗄 DBMS"; sum.innerText="DBMS manages and stores data effectively.";}
+ openPage("topic");
+}
+
+// Flashcard flip
+function flip(card){ card.classList.toggle("flip"); }
+
+// Profile functions
+function changePass(){
+ let np=document.getElementById("newpass").value;
+ if(np.length<4) alert("Password too short");
+ else {student.pass=np; alert("Password changed");}
+}
+function deactivate(){
+ if(confirm("Are you sure?")){alert("Account deactivated"); logout();}
+}
+function logout(){location.reload();}
+
+// Certificate
+function printCert(){window.print();}
+
+// Dashboard update
+function updateDashboard(){
+ document.getElementById("stars").innerText=student.stars;
+}
+
+</script>
+</body>
+</html>
+
